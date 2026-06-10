@@ -57,6 +57,22 @@ tofu output -json claude_aws_client_config | jq -r '.platform'
 あるいは `~/.local/bin` 等に `claude-aws` を置いて PATH を通し、各プロジェクトに
 `.claude-aws.json` だけ置く運用でもよい。
 
+!!! warning "公開リポジトリには `.claude-aws.json` をコミットしない"
+    `.claude-aws.json` には実 workspace ID (`wrkspc_...`) と AWS profile 名が入る。これらは
+    クレデンシャルではない (利用には IAM 認証が別途必要) が、組織内部の識別子なので
+    **公開リポジトリに置くと露出する**。
+
+    - **private リポ**: コミットして配ってよい。
+    - **public リポ**: コミットしない。次のいずれかにする:
+        - `.gitignore` に `.claude-aws.json` を追加し、各自がローカルに置く
+          (`.claude-aws.json.example` だけコミット)。
+        - ファイルを使わず**環境変数**で渡す:
+          `CLAUDE_AWS_PROFILE` / `CLAUDE_AWS_WORKSPACE_ID` / `CLAUDE_AWS_REGION`
+          (launcher はこちらを優先して読む)。
+
+    本キットのリポジトリ自体は `.claude-aws.json` を `.gitignore` 済み
+    (`.claude-aws.json.example` のみ追跡)。
+
 ## 既知の制約
 
 - **`claude` が PATH に必要** — launcher は最終的に `claude` を起動するため、Claude Code CLI
