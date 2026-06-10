@@ -1,0 +1,19 @@
+# bootstrap モジュール自身の state backend (self-hosted)。
+#
+# 初回 apply の前に、このファイルを backend.tf にコピーせず local state で bucket を作る。
+# 手順:
+#   1. (backend.tf を置かずに) tofu init && tofu apply  → bucket が作られる
+#   2. cp backend.tf.example backend.tf し、bucket 名を上の apply 出力に合わせる
+#   3. tofu init -migrate-state  → local state を S3 に移行
+#
+# bucket 名は bootstrap/variables.tf の tofu_state_bucket_name と一致させる。
+
+terraform {
+  backend "s3" {
+    bucket       = "REPLACE-with-your-tofu-state-bucket"
+    key          = "bootstrap/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

@@ -1,0 +1,19 @@
+# OpenTofu state backend (S3)。
+#
+# bootstrap/ モジュールで作った state bucket を指す。
+# 使い方:
+#   1. cp backend.tf.example backend.tf
+#   2. bucket 名を bootstrap の出力値 (tofu_state_bucket_name) に置き換える
+#   3. tofu init
+#
+# bucket 名はグローバル一意。bootstrap/variables.tf の tofu_state_bucket_name と合わせる。
+
+terraform {
+  backend "s3" {
+    bucket       = "REPLACE-with-your-tofu-state-bucket"
+    key          = "main/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true # OpenTofu 1.10+ の S3 native locking (DynamoDB 不要)
+  }
+}

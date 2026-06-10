@@ -1,0 +1,6 @@
+{
+  "profile": "claude-aws-platform",
+  "region": "us-east-1",
+  "workspaceId": "wrkspc_xxxxxxxxxxxxxxxxxxxxxxxx",
+  "team": "platform"
+}

@@ -1,0 +1,29 @@
+# OpenTofu
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# 実値を持つファイル (example は追跡する)
+terraform.tfvars
+*.auto.tfvars
+backend.tf
+.claude-aws.json
+
+# secrets (誤コミット防止)
+*.secrets.json
+snippet.txt
+snippet.tmp
+
+# mkdocs / python / uv
+site/
+.venv/
+__pycache__/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+*.swp
+node_modules/

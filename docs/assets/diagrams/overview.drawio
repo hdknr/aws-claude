@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="overview" name="overview">
+    <mxGraphModel dx="800" dy="600" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="540" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="deskC" value="利用者デスクトップ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="60" y="40" width="420" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="aws sso login（1日1回 / MFA）&#10;→ IAM Identity Center が短期 STS を発行" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="90" y="80" width="360" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="./bin/claude-aws  →  Claude Code&#10;（CLAUDE_CODE_USE_ANTHROPIC_AWS=1）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="90" y="134" width="360" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="secret-get / secret-set（skill / CLI）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="90" y="188" width="360" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="awsC" value="AWS アカウント（OpenTofu で構築）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="60" y="330" width="420" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="Claude Platform on AWS（aws-external-anthropic）&#10;workspace（wrkspc_...）への invoke 許可" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="90" y="370" width="360" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Secrets Manager  /&amp;lt;project&amp;gt;/&amp;lt;team&amp;gt;/&amp;lt;name&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="90" y="424" width="360" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="IAM Identity Center Permission Set&#10;ClaudeOperator-&amp;lt;team&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="90" y="474" width="360" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow" value="IAM 認証（短期 STS）" style="endArrow=block;html=1;rounded=0;fontStyle=1;" edge="1" parent="1" source="deskC" target="awsC">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="250" as="sourcePoint" />
+            <mxPoint x="270" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

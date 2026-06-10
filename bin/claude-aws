@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// claude-aws — Claude Code を Claude Platform on AWS (IAM 認証経路) で起動する launcher。
+//
+// 振る舞い:
+//   - 設定 (profile / region / workspaceId) を env または .claude-aws.json から解決
+//   - `aws sts get-caller-identity` で SSO セッションの有効性を確認
+//   - 期限切れなら `aws sso login --profile <profile>` を対話起動
+//   - Claude Platform on AWS 用の env をセットして `claude` を起動
+//
+// これを経由せず生の `claude` を起動した場合は通常の /login (Anthropic Console) 経路になる。
+// IAM 認証経路で使いたいときだけ利用者が `claude-aws` を呼ぶ opt-in 設計。
+//
+// 設定の解決順 (先勝ち):
+//   1. 環境変数: CLAUDE_AWS_PROFILE / CLAUDE_AWS_REGION / CLAUDE_AWS_WORKSPACE_ID
+//   2. カレント以上を遡って見つかる .claude-aws.json
+//      { "profile": "...", "region": "...", "workspaceId": "wrkspc_..." }
+//   3. region は AWS_REGION → 既定 us-east-1
+
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DEFAULT_REGION = 'us-east-1';
+
+function die(msg) {
+  console.error(`ERROR: ${msg}`);
+  process.exit(1);
+}
+
+// カレントから上方向に .claude-aws.json を探す。
+function findConfig(startDir) {
+  let dir = startDir;
+  for (;;) {
+    const p = path.join(dir, '.claude-aws.json');
+    if (fs.existsSync(p)) return p;
+    const parent = path.dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+let fileCfg = {};
+const cfgPath = findConfig(process.cwd());
+if (cfgPath) {
+  try {
+    fileCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+  } catch (e) {
+    die(`.claude-aws.json の JSON パースに失敗 (${cfgPath}): ${e.message}`);
+  }
+}
+
+const profile = process.env.CLAUDE_AWS_PROFILE || fileCfg.profile;
+const region =
+  process.env.CLAUDE_AWS_REGION || fileCfg.region || process.env.AWS_REGION || DEFAULT_REGION;
+const workspaceId = process.env.CLAUDE_AWS_WORKSPACE_ID || fileCfg.workspaceId;
+
+if (!profile) {
+  die(
+    'AWS profile が未設定です。CLAUDE_AWS_PROFILE を export するか、.claude-aws.json に "profile" を設定してください。',
+  );
+}
+if (!workspaceId) {
+  die(
+    'workspaceId が未設定です。CLAUDE_AWS_WORKSPACE_ID を export するか、.claude-aws.json に "workspaceId" を設定してください。',
+  );
+}
+
+// SSO 有効性チェック (出力は飲み込み、結果コードだけ見る)
+const check = spawnSync('aws', ['sts', 'get-caller-identity', '--profile', profile], {
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+if (check.error && check.error.code === 'ENOENT') {
+  die('aws CLI が見つかりません。AWS CLI v2 をインストールしてください。');
+}
+if (check.status !== 0) {
+  console.log(`AWS SSO セッションが無効/期限切れです。aws sso login を起動します (profile=${profile})...`);
+  const login = spawnSync('aws', ['sso', 'login', '--profile', profile], { stdio: 'inherit' });
+  if (login.status !== 0) die('aws sso login に失敗しました。');
+}
+
+const env = {
+  ...process.env,
+  AWS_PROFILE: profile,
+  AWS_REGION: region,
+  CLAUDE_CODE_USE_ANTHROPIC_AWS: '1',
+  // base URL は AWS_REGION から自動計算される (https://aws-external-anthropic.<region>.api.aws)。
+  // 明示する場合の override 変数は ANTHROPIC_AWS_BASE_URL。ここでは region と一致させて明示する。
+  ANTHROPIC_AWS_BASE_URL: `https://aws-external-anthropic.${region}.api.aws`,
+  // workspace ID は必須。リクエストの anthropic-workspace-id ヘッダで送られる。
+  ANTHROPIC_AWS_WORKSPACE_ID: workspaceId,
+};
+
+console.log(
+  `Claude Platform on AWS で起動します (profile=${profile}, region=${region}, workspace=${workspaceId})`,
+);
+
+const result = spawnSync('claude', process.argv.slice(2), { stdio: 'inherit', env });
+if (result.error && result.error.code === 'ENOENT') {
+  die('claude コマンドが PATH に見つかりません。Claude Code CLI をインストールしてください。');
+}
+process.exit(result.status ?? 1);

@@ -1,0 +1,59 @@
+site_name: AWS + Claude オンボーディングキット
+site_description: 任意の組織が Claude Platform on AWS と SSO 経由のクレデンシャル配布を OpenTofu で導入するためのキット
+site_url: https://hdknr.github.io/aws-claude/
+docs_dir: docs
+
+theme:
+  name: material
+  language: ja
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-night
+        name: ダークモードに切替
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: ライトモードに切替
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.sections
+    - content.code.copy
+    - toc.follow
+
+nav:
+  - ホーム: index.md
+  - 概要とコンセプト: 00-overview.md
+  - アーキテクチャ: 10-architecture.md
+  - Claude Platform 有効化と利用開始: 15-claude-platform-setup.md
+  - IAM Identity Center: 20-iam-identity-center.md
+  - Secrets Manager: 30-secrets-manager.md
+  - Claude Platform launcher: 40-claude-platform-launcher.md
+  - 管理者向け手順: 50-admin-onboarding.md
+  - 利用者向けガイド: 60-user-guide.md
+  - 開発環境: 70-dev-environment.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true

@@ -1,0 +1,67 @@
+# =============================================================================
+# 設定例 — cp terraform.tfvars.example terraform.tfvars して自組織の値に変える。
+# =============================================================================
+
+# 組織名 (タグ用の任意 slug)
+org_name = "acme"
+
+# このスタックの論理名。Secrets prefix / Permission Set 名の元になる。
+project_name = "claude-aws"
+
+# Claude Platform on AWS / Secrets Manager のリージョン
+region = "us-east-1"
+
+# IAM Identity Center インスタンスの home region (多くは us-east-1)
+sso_region = "us-east-1"
+
+# Anthropic Console で発行した Claude Platform on AWS の workspace ID
+claude_workspace_id = "wrkspc_xxxxxxxxxxxxxxxxxxxxxxxx"
+
+# IdC アクセスポータル URL (aws_config_snippets output の生成に使う)
+sso_start_url = "https://your-idc-id.awsapps.com/start"
+
+# クレデンシャル/シークレットのスコープ単位。単一チームなら ["default"]。
+teams = ["default"]
+
+# 各 team に用意するシークレットの論理名。Claude 利用だけなら [] で良い。
+# 例: 外部 SaaS の API キーを team ごとに配布したい場合
+secrets_per_team = []
+# secrets_per_team = ["github", "openai", "internal-api"]
+
+# 組織横断・管理者専用のシークレット (team からは見えない)
+shared_secrets = []
+
+# どの IdC プリンシパル (既存) をどの team に割り当てるか。
+# principal_id は Identity Store の USER / GROUP の GUID。
+# 空にすると Permission Set だけ作られ、割り当ては後で手動 / 別 apply で行う。
+operator_assignments = {}
+# operator_assignments = {
+#   default = [
+#     { principal_id = "9367e8a4-xxxx-xxxx-xxxx-xxxxxxxxxxxx", principal_type = "GROUP" },
+#   ]
+# }
+
+# -----------------------------------------------------------------------------
+# Identity Store の中身を tofu で管理する場合 (ID ソースが Identity Center ディレクトリのとき)。
+# インスタンス本体の有効化は IaC 不可 — docs/20-iam-identity-center.md 参照。
+# -----------------------------------------------------------------------------
+
+# 作成するグループ
+identity_store_groups = []
+# identity_store_groups = [
+#   { display_name = "platform-team", description = "Platform engineers" },
+# ]
+
+# 作成するユーザー (作成後、各自が招待メールから初期パスワード + MFA を設定)
+identity_store_users = []
+# identity_store_users = [
+#   { user_name = "alice", display_name = "Alice", given_name = "Alice", family_name = "Doe", email = "alice@example.com" },
+# ]
+
+# グループ名 -> [ユーザー名, ...]
+group_memberships = {}
+# group_memberships = { "platform-team" = ["alice"] }
+
+# 上で作ったグループを team の Permission Set に割り当てる (team -> [group_display_name, ...])
+team_groups = {}
+# team_groups = { platform = ["platform-team"] }
